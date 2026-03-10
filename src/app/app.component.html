@@ -1,0 +1,102 @@
+<!-- section #background es el fondo de estrellas y cambio de color de fondo -->
+<section #background></section>
+
+<!-- crt-overlay: ES EL EFECTO TV -->
+<div class="crt-overlay"></div>
+<div class="crt-vignette"></div>
+
+<!-- monitor-screen: es el espacio en pantalla -->
+<div class="monitor-screen">
+
+  <!-- footer es las letras de la parte de abajo, (creditos) -->
+  <div class="footer animations">
+  <label>Cristopher Udavi Muñoz Sumano</label>
+  <label>Carlos Enrique Garcia Carreño</label>
+  </div>
+
+  <!-- container: es una forma de decirle al "contenido" -->
+   <!-- a demas, contiene los 4 pasos.                   -->
+  <div class="container">
+
+
+    <div *ngIf="paso === 1" class="card page1">
+      <label class="animations2">Introduce el número de incógnitas</label>
+      <input class="animations"
+      style="margin-top: 30px;"
+        type="number"
+        [(ngModel)]="n"
+        min="1"
+        (keyup.enter)="configurarN()"
+      />
+      <button class="animations" (click)="configurarN()">Continuar</button>
+    </div>
+
+    <div *ngIf="paso === 2" class="card">
+      <div class="animations">
+        <h3>Ingresando Coeficientes</h3>
+        <p>Ecuación {{ currentI + 1 }} de {{ n }}</p>
+      </div>
+
+      <div class="input-group">
+        <div
+          class="label-large"
+        >
+          <p class="animations" *ngIf="currentJ < n">
+            X<sub>{{ currentI + 1 }},{{ currentJ + 1 }}</sub>
+          </p>
+          <p class="animations" *ngIf="currentJ === n">
+            b<sub>{{ currentI + 1 }}</sub>
+          </p>
+        </div>
+
+        <input
+          type="number"
+          placeholder="Valor"
+          [(ngModel)]="currentInputValue"
+          (keyup.enter)="siguienteCoeficiente()"
+          id="inputCoeficiente"
+          class="input-estilo"
+        />
+
+        <br />
+        <button style="margin-top: 30px" (click)="siguienteCoeficiente()">
+          Aceptar
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="paso === 3" class="card page3">
+      <!-- h quiere decir height. es tamaño, hay hasta el h6 -->
+      <h3 class="animations2">Sistema de Ecuaciones Ingresado:</h3>
+      <div class="sistema animations">
+
+        <div
+          class="flex"
+          style="margin-bottom: 5px"
+          *ngFor="let fila of matriz; let i = index"
+        >
+          <div class="flex" *ngFor="let val of fila.slice(0, n); let j = index">
+            ({{ val }})x<sub style="transform: translateY(15px); font-size: 1.5rem;">{{ j + 1 }}</sub>
+            <div *ngIf="j < n - 1">+</div>
+          </div>
+          = {{ fila[n] }}
+        </div>
+      </div>
+      <button class="animations2" (click)="resolver()">Resolver por Gauss-Jordan</button>
+    </div>
+
+    <div *ngIf="paso === 4" class="card resultados">
+      <h3 class="animations resultadostitulo">Resultados</h3>
+      <div *ngIf="error" class="error animations">{{ error }}</div>
+      <div class="animations respuestas" *ngIf="!error">
+        <p *ngFor="let x of soluciones; let i = index">
+          <strong
+            >x<sub>{{ i + 1 }}</sub> =</strong
+          >
+          {{ x | number: "1.2-4" }}
+        </p>
+      </div>
+      <button class="animations" (click)="reiniciar()">Nuevo Cálculo</button>
+    </div>
+  </div>
+</div>

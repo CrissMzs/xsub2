@@ -1,0 +1,485 @@
+/* --- EFECTO CRT AVANZADO --- */
+
+/* 1. Contenedor principal: Crea la curvatura y el oscurecimiento de los bordes (Viñeta) */
+.crt-vignette {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  /* El z-index debe ser alto para estar sobre el contenido, pero por debajo de las líneas de escaneo si queremos */
+  z-index: 9998; 
+  pointer-events: none; /* Crucial para poder clickear lo de atrás */
+  
+  /* Sombreado radial para simular la pantalla abombada */
+  background: 
+    radial-gradient(
+      circle at center,
+      transparent 0%,
+      rgba(0, 0, 0, 0.2) 60%, /* Oscurece un poco hacia los lados */
+      rgba(0, 0, 0, 0.8) 100% /* Bordes muy oscuros */
+    );
+}
+
+/* 2. Pseudo-elemento para las líneas oscuras que BAJAN */
+.crt-vignette::before {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  z-index: 9999;
+  
+  /* Creamos líneas horizontales negras y transparentes alternadas */
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%, 
+    rgba(0, 0, 0, 0.3) 50% /* Ajusta el 0.3 para líneas más o menos oscuras */
+  );
+  
+  /* Tamaño de la línea de escaneo (muy fina, 4px de alto total) */
+  background-size: 100% 4px;
+  
+  /* Animación para que las líneas bajen */
+  animation: scanlines-down 10s linear infinite;
+  
+  /* Un ligero desenfoque para que no se vean dientes de sierra por la curvatura */
+  filter: blur(0.5px);
+}
+
+/* 3. Pseudo-elemento para el "brillo" reflejado en el vidrio curvo */
+.crt-vignette::after {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10000;
+  background: 
+    radial-gradient(
+      circle at center,
+      rgba(255, 255, 255, 0.05) 0%, /* Brillo sutil en el centro */
+      transparent 50%
+    );
+  
+  /* Añadimos también la distorsión de barril (fisheye) al contenido detrás */
+  /* Nota: Esto puede afectar el rendimiento en equipos viejos, si va lento, borra la siguiente línea */
+  backdrop-filter: perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1.02) translateZ(0); 
+}
+
+
+/* --- ANIMACIONES --- */
+
+/* Animación que mueve el fondo de líneas hacia abajo infinitamente */
+@keyframes scanlines-down {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    /* Mueve el fondo exactamente una distancia múltiplo del background-size para que sea fluido */
+    background-position: 0 100vh; 
+  }
+}
+
+/* Parpadeo sutil general (Opcional, pero da realismo) */
+@keyframes crt-flicker {
+  0% { opacity: 0.99; }
+  10% { opacity: 0.90; }
+  20% { opacity: 0.99; }
+  30% { opacity: 0.95; }
+  40% { opacity: 0.99; }
+  50% { opacity: 0.85; }
+  60% { opacity: 0.99; }
+  70% { opacity: 0.95; }
+  80% { opacity: 0.99; }
+  90% { opacity: 1.00; }
+  100% { opacity: 0.99; }
+}
+
+/* Aplicamos el parpadeo a todo el cuerpo para que afecte incluso a las estrellas */
+body {
+  animation: crt-flicker 0.1s infinite;
+}
+* {
+  margin: 0;
+  padding: 0;
+  box-shadow: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+
+}
+
+/* ESTE ES EL FONDO DE ESTRELLAS CON CAMBIO DE COLOR */
+section {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  /* Definimos un gradiente lineal con tonos negros, azules medianoche y azules profundos */
+  background: linear-gradient(135deg, #000000, #0a0911, #001529, #050505);
+  background-size: 400% 400%;
+  /* Hacemos el fondo más grande para que se mueva */
+  overflow: hidden;
+  z-index: -1;
+  animation: gradienteEspacial 15s ease infinite;
+}
+
+@keyframes gradienteEspacial {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Usamos ::ng-deep para alcanzar los elementos creados por el script */
+:host ::ng-deep span {
+  border-radius: 50%;
+  pointer-events: none;
+  position: absolute;
+  background: rgba(255, 255, 255, 0.8);
+  animation: animate 5s linear infinite;
+}
+
+@keyframes animate {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-100vh) scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes animate {
+  0% {
+    transform: scale(0) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1) translateX(-4000%) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.container {
+  font-family: sans-serif;
+  max-width: 600px;
+  min-height: 100%;
+  position: relative;
+  margin: 40px auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 80vh;
+
+  gap: 70px;
+
+}
+
+.label-large {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.card {
+  color: #ffffff;
+}
+
+.sistema {
+  text-align: left;
+  margin: 20px 0;
+  padding: 15px;
+    border-left: 4px solid #ffffff;
+  color: #000;
+
+
+overflow-y: auto;
+    font-size: 2rem;
+    color: #fff;
+    font-weight: 800;
+    max-width: 80vw;
+}
+
+.page3{
+  display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    height: 100%;
+    font-size: 2rem;
+}
+
+button {
+  padding: 15px 40px;
+  border: 2px #fff solid;
+  background-color: #000;
+  color: #fff;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+button:hover {
+  scale: 1.2;
+  color: #000;
+  
+  background: #ffffff;
+}
+
+.error {
+  color: red;
+  font-weight: bold;
+  font-size: 2rem;
+}
+
+.titulo {
+  color: #fff;
+  text-transform: uppercase;
+  font-size: 80px;
+  user-select: none;
+  display: inline-block;
+  /* Aumentamos un poco el tiempo para que el movimiento lateral no sea frenético */
+  will-change: transform;
+  /* Optimización de rendimiento para animaciones suaves */
+}
+
+@keyframes flotarEvolvente {
+  0% {
+    transform: translate(0px, 0px);
+  }
+
+  33% {
+    /* Se mueve un poco a la derecha y sube */
+    transform: translate(8px, -12px);
+  }
+
+  66% {
+    /* Se mueve a la izquierda y baja un poco del punto máximo */
+    transform: translate(-8px, -18px);
+  }
+
+  100% {
+    /* Regresa al origen */
+    transform: translate(0px, 0px);
+  }
+}
+
+@keyframes flotarEvolvente2 {
+
+  0% {
+    /* Se mueve un poco a la derecha y sube */
+    transform: translate(8px, -12px);
+  }
+
+    33% {
+    transform: translate(0px, 0px);
+  }
+
+  66% {
+    /* Se mueve a la izquierda y baja un poco del punto máximo */
+    transform: translate(-8px, -18px);
+  }
+
+  100% {
+    /* Regresa al origen */
+    transform: translate(8px, -12px);
+  }
+}
+
+@keyframes flotarEvolvente3 {
+  
+
+  0% {
+    /* Se mueve a la izquierda y baja un poco del punto máximo */
+    transform: translate(-8px, -18px);
+  }
+
+  33% {
+    transform: translate(0px, 0px);
+  }
+
+  66% {
+    /* Se mueve un poco a la derecha y sube */
+    transform: translate(8px, -12px);
+  }
+
+  100% {
+    /* Regresa al origen */
+    transform: translate(-8px, -18px);
+  }
+}
+
+@keyframes flotar {
+  0% {
+    transform: translate(0px, 0px);
+  }
+
+  33% {
+    /* Se mueve un poco a la derecha y sube */
+    transform: translate(0px, -12px);
+  }
+
+  66% {
+    /* Se mueve a la izquierda y baja un poco del punto máximo */
+    transform: translate(0px, -18px);
+  }
+
+  100% {
+    /* Regresa al origen */
+    transform: translate(0px, 0px);
+  }
+}
+
+.page1 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  gap: 10px;
+
+  
+
+  font-size: 3rem;
+  font-weight: 600;
+}
+
+input {
+  padding: 30px 30px;
+  width: 200px;
+  border-radius: 30px;
+  text-align: center;
+  font-size: 2rem;
+  /* Añadimos estas propiedades para que la animación sea suave */
+  color: #fff;
+  background-color: #000;
+  border: 2px #fff solid;
+  transition: all 0.2s;
+  outline: none;
+  /* Quita el borde azul por defecto del navegador */
+}
+
+/* Efecto cuando pasas el mouse O cuando haces clic para escribir */
+input:hover,
+input:focus {
+  scale: 1.2;
+  color: #000;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.page1 button {
+  margin-top: 50px;
+}
+
+.cardpage1 {
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.label-large {
+  font-size: 5rem;
+  /* X o b bien grandes */
+  font-weight: bold;
+  margin: 20px 0;
+  min-height: 100px;
+  /* Asegura un espacio mínimo para que no colapse */
+  display: block !important;
+  color: white !important;
+}
+
+.animations {
+  animation: flotarEvolvente 6s ease-in-out infinite;
+  will-change: transform;
+  /* Optimización de rendimiento para animaciones suaves */
+}
+
+.animations2 {
+  animation: flotarEvolvente2 4s ease-in-out infinite;
+  will-change: transform;
+  /* Optimización de rendimiento para animaciones suaves */
+}
+
+.animations3 {
+  animation: flotarEvolvente3 2.5s ease-in-out infinite;
+  will-change: transform;
+  /* Optimización de rendimiento para animaciones suaves */
+}
+
+.flex {
+  display: flex;
+  gap: 2px;
+}
+
+.footer {
+  position: absolute;
+  bottom: 3vh;
+  right: 3vh;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: center;
+}
+
+.resultados {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  align-items: center;
+    justify-content: space-between;
+    height: 100%;
+}
+
+.resultadostitulo{
+  font-size: 3rem;
+}
+
+.respuestas{
+  height: 250px;
+    display: flex;
+    overflow-y: auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
